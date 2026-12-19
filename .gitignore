@@ -36,3 +36,7 @@ worldedit-core/src/main/resources/lang/*
 .DS_Store
 ### Run server ignore
 run-*
+
+# local build logs
+/build.log
+/build-shadowjar.log
