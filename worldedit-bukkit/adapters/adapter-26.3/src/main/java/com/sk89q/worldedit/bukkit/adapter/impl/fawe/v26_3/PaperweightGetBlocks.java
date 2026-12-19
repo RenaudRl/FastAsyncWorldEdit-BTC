@@ -838,7 +838,7 @@ public class PaperweightGetBlocks extends AbstractBukkitGetBlocks<ServerLevel, L
             try {
                 lock.acquire();
 
-                final PalettedContainer<BlockState> blocks = section.getStates();
+                final PalettedContainer<BlockState> blocks = PaperweightPlatformAdapter.unwrap(section.getStates());
                 final Object dataObject = PaperweightPlatformAdapter.fieldData.get(blocks);
                 final BitStorage bits = (BitStorage) PaperweightPlatformAdapter.fieldStorage.get(dataObject);
 
@@ -1046,7 +1046,7 @@ public class PaperweightGetBlocks extends AbstractBukkitGetBlocks<ServerLevel, L
                 }
                 LevelChunkSection existing = getSections(true)[layer];
                 try {
-                    final PalettedContainer<BlockState> blocksExisting = existing.getStates();
+                    final PalettedContainer<BlockState> blocksExisting = PaperweightPlatformAdapter.unwrap(existing.getStates());
 
                     final Object dataObject = PaperweightPlatformAdapter.fieldData.get(blocksExisting);
                     final Palette<BlockState> palette = (Palette<BlockState>) PaperweightPlatformAdapter.fieldPalette.get(

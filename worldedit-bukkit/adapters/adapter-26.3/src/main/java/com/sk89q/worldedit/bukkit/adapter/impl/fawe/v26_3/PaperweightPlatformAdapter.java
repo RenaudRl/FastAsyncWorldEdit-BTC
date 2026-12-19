@@ -109,6 +109,41 @@ public final class PaperweightPlatformAdapter extends NMSAdapter {
 
     static final MethodHandle PALETTED_CONTAINER_GET;
 
+    // BTC: a PalettedContainer subclass field holding another PalettedContainer (CraftEngine's
+    // InjectedPalettedContainer#delegated); null for vanilla containers.
+    private static final ClassValue<Field> DELEGATE_FIELD = new ClassValue<>() {
+        @Override
+        protected Field computeValue(Class<?> type) {
+            for (Class<?> c = type; c != null && c != PalettedContainer.class; c = c.getSuperclass()) {
+                for (Field f : c.getDeclaredFields()) {
+                    if (PalettedContainer.class.isAssignableFrom(f.getType())) {
+                        f.setAccessible(true);
+                        return f;
+                    }
+                }
+            }
+            return null;
+        }
+    };
+
+    /**
+     * BTC: returns the container that really holds the blocks. Wrappers such as CraftEngine's injected container
+     * forward every call to a delegate, so their own {@code data} field goes stale once the delegate resizes;
+     * reading it reflectively would copy (and paste back) an old state of the whole section.
+     */
+    @SuppressWarnings("unchecked")
+    static <T> PalettedContainer<T> unwrap(PalettedContainer<T> container) throws IllegalAccessException {
+        Field delegate;
+        while ((delegate = DELEGATE_FIELD.get(container.getClass())) != null) {
+            Object inner = delegate.get(container);
+            if (!(inner instanceof PalettedContainer<?>) || inner == container) {
+                break;
+            }
+            container = (PalettedContainer<T>) inner;
+        }
+        return container;
+    }
+
     static {
         final MethodHandles.Lookup lookup = MethodHandles.lookup();
         try {
